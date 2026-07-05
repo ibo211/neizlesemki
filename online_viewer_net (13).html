@@ -1,0 +1,144 @@
+Put your HTML text here<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aymetech - Ne İzlesem?</title>
+
+<style>
+body{
+    margin:0;
+    font-family:Segoe UI,Arial;
+    background:#0f172a;
+    color:white;
+    text-align:center;
+    padding:30px;
+}
+
+.logo{
+    font-size:40px;
+    font-weight:bold;
+    color:#60a5fa;
+}
+
+.container{
+    max-width:700px;
+    margin:auto;
+}
+
+select,button{
+    padding:12px;
+    margin:10px;
+    border-radius:10px;
+    border:none;
+    font-size:16px;
+}
+
+button{
+    background:#2563eb;
+    color:white;
+    cursor:pointer;
+}
+
+.card{
+    margin-top:25px;
+    background:#1e293b;
+    padding:20px;
+    border-radius:15px;
+}
+
+img{
+    width:250px;
+    border-radius:12px;
+    margin:10px 0;
+}
+
+a{
+    color:#60a5fa;
+}
+
+footer{
+    margin-top:40px;
+    font-size:13px;
+    color:#94a3b8;
+    border-top:1px solid #1e293b;
+    padding:20px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="logo">🎬 Aymetech</div>
+<p>Ne İzlesem? Film öneri sistemi</p>
+
+<select id="genre">
+    <option value="">🎲 Karışık</option>
+    <option value="28">Aksiyon</option>
+    <option value="35">Komedi</option>
+    <option value="27">Korku</option>
+    <option value="878">Bilim Kurgu</option>
+    <option value="18">Dram</option>
+</select>
+
+<button onclick="filmGetir()">Film Öner</button>
+
+<div id="result"></div>
+
+<footer>
+© 2026 Aymetech kuruluşudur. Tüm hakları saklıdır.
+</footer>
+
+</div>
+
+<script>
+
+const API_KEY = "4d22b51840422705ff88613726c0874f";
+
+async function filmGetir(){
+
+    const genre = document.getElementById("genre").value;
+    const result = document.getElementById("result");
+
+    result.innerHTML = "<div class='card'>Yükleniyor...</div>";
+
+    let url = genre
+    ? `https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&language=tr-TR&with_genres=${genre}`
+    : `https://api.themoviedb.org/3/movie/popular?api_key=${API_KEY}&language=tr-TR`;
+
+    try{
+
+        const res = await fetch(url);
+        const data = await res.json();
+
+        const film = data.results[Math.floor(Math.random()*data.results.length)];
+
+        const poster = film.poster_path
+        ? `https://image.tmdb.org/t/p/w500${film.poster_path}`
+        : "";
+
+        result.innerHTML = `
+        <div class="card">
+
+            <h2>${film.title}</h2>
+
+            ${poster ? `<img src="${poster}">` : ""}
+
+            <p>⭐ ${film.vote_average}</p>
+
+            <p>${film.overview || "Açıklama yok"}</p>
+
+        </div>
+        `;
+
+    }catch(e){
+        result.innerHTML = "<div class='card'>Hata oluştu</div>";
+    }
+}
+
+</script>
+
+</body>
+</html>
